@@ -27,7 +27,7 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
 
     sendError({
       res,
-      statusCode: 422,
+      statusCode: 400,
       message: "Validation failed",
       code: "VALIDATION_ERROR",
       details,

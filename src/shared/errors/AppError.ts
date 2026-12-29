@@ -54,6 +54,6 @@ export class ConflictError extends AppError {
 
 export class ValidationError extends AppError {
   constructor(details: ValidationIssue[], message = "Validation failed") {
-    super(message, 422, "VALIDATION_ERROR", details);
+    super(message, 400, "VALIDATION_ERROR", details);
   }
 }
