@@ -4,6 +4,7 @@ import { authRouter } from "@/modules/auth/auth.route.js";
 import { doctorsRouter } from "@/modules/doctors/doctors.route.js";
 import { healthRouter } from "@/modules/health/health.route.js";
 import { patientsRouter } from "@/modules/patients/patients.route.js";
+import { queueRouter } from "@/modules/queue/queue.route.js";
 
 const apiRouter = Router();
 
@@ -12,5 +13,6 @@ apiRouter.use("/auth", authRouter);
 apiRouter.use("/patients", patientsRouter);
 apiRouter.use("/doctors", doctorsRouter);
 apiRouter.use("/appointments", appointmentsRouter);
+apiRouter.use("/queue", queueRouter);
 
 export { apiRouter };
