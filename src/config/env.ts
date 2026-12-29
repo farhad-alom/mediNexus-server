@@ -5,7 +5,10 @@ dotenv.config({ quiet: true });
 
 const envSchema = z
   .object({
-    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    NODE_ENV: z.preprocess(
+      (val) => (typeof val === "string" ? val.trim() : val),
+      z.enum(["development", "test", "production"]).default("development")
+    ),
     PORT: z.coerce.number().int().positive().default(5000),
     API_PREFIX: z.string().trim().min(1).default("/api/v1"),
     CORS_ORIGINS: z
@@ -17,8 +20,8 @@ const envSchema = z
           .map((origin) => origin.trim())
           .filter(Boolean)
       ),
-    JWT_ACCESS_SECRET: z.string().min(16).optional(),
-    JWT_REFRESH_SECRET: z.string().min(16).optional(),
+    JWT_ACCESS_SECRET: z.string().trim().min(16).optional(),
+    JWT_REFRESH_SECRET: z.string().trim().min(16).optional(),
     JWT_ACCESS_EXPIRES_IN: z.string().trim().min(1).default("15m"),
     JWT_REFRESH_EXPIRES_IN: z.string().trim().min(1).default("7d"),
   })
