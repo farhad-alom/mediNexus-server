@@ -53,8 +53,8 @@ function toSafeUser(user: {
 }
 
 export async function registerPatient(input: RegisterInput): Promise<AuthResult> {
-  const existing = await prisma.user.findUnique({
-    where: { email: input.email },
+  const existing = await prisma.user.findFirst({
+    where: { email: { equals: input.email, mode: "insensitive" } },
     select: { id: true },
   });
 
@@ -103,8 +103,8 @@ export async function registerPatient(input: RegisterInput): Promise<AuthResult>
 }
 
 export async function loginUser(input: LoginInput): Promise<AuthResult> {
-  const user = await prisma.user.findUnique({
-    where: { email: input.email },
+  const user = await prisma.user.findFirst({
+    where: { email: { equals: input.email, mode: "insensitive" } },
     select: {
       id: true,
       name: true,

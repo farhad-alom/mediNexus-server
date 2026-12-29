@@ -18,7 +18,7 @@ beforeAll(async () => {
   doctorId = doctor.id;
 
   const p1 = await prisma.user.findUniqueOrThrow({
-    where: { email: "patient.demo@medinexus.local" },
+    where: { email: "patient@mail.com" },
   });
 
   const passwordHash = await bcrypt.hash("Demo@1234", 8);
@@ -76,8 +76,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
   it("returns 404 when doctor calls next on an empty queue", async () => {
     const docAgent = request.agent(app);
     await docAgent.post("/api/v1/auth/login").send({
-      email: "doctor.cardiology@medinexus.local",
-      password: "Demo@1234",
+      email: "Doctor@mail.com",
+      password: "Doctor@mail.com",
     });
 
     const res = await docAgent
@@ -90,8 +90,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
   it("blocks patient from checking in (403) and allows receptionist check-in", async () => {
     const patAgent = request.agent(app);
     await patAgent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const forbidden = await patAgent.post(`/api/v1/queue/${appt1Id}/check-in`);
@@ -99,8 +99,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
 
     const recepAgent = request.agent(app);
     await recepAgent.post("/api/v1/auth/login").send({
-      email: "receptionist.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Receptionist@mail.com",
+      password: "Receptionist@mail.com",
     });
 
     const checkIn1 = await recepAgent.post(`/api/v1/queue/${appt1Id}/check-in`);
@@ -119,8 +119,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
   it("handles concurrent call-next clicks safely: only 1 moves to IN_PROGRESS and second gets 409", async () => {
     const docAgent = request.agent(app);
     await docAgent.post("/api/v1/auth/login").send({
-      email: "doctor.cardiology@medinexus.local",
-      password: "Demo@1234",
+      email: "Doctor@mail.com",
+      password: "Doctor@mail.com",
     });
 
     const [r1, r2] = await Promise.all([
@@ -139,8 +139,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
   it("provides privacy-safe live queue data to patient without exposing other patients", async () => {
     const patAgent = request.agent(app);
     await patAgent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const liveRes = await patAgent.get(`/api/v1/queue/live?date=${queueDate}`);
@@ -157,8 +157,8 @@ describe("Queue & Live Polling API (Phase 10)", () => {
   it("completes IN_PROGRESS patient and allows calling next (Serial #2)", async () => {
     const docAgent = request.agent(app);
     await docAgent.post("/api/v1/auth/login").send({
-      email: "doctor.cardiology@medinexus.local",
-      password: "Demo@1234",
+      email: "Doctor@mail.com",
+      password: "Doctor@mail.com",
     });
 
     const complete1 = await docAgent.post(`/api/v1/queue/${appt1Id}/complete`);

@@ -28,8 +28,8 @@ describe("Doctors & Availability API (Phase 08)", () => {
   it("lists active doctors and filters by specialty", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const allRes = await agent.get("/api/v1/doctors");
@@ -45,8 +45,8 @@ describe("Doctors & Availability API (Phase 08)", () => {
   it("calculates open slots for a future date and marks past dates as PAST", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const doctorsRes = await agent.get("/api/v1/doctors?specialty=Cardiology");
@@ -74,8 +74,8 @@ describe("Doctors & Availability API (Phase 08)", () => {
   it("blocks patient from marking doctor unavailable (403)", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const doctorsRes = await agent.get("/api/v1/doctors?specialty=Cardiology");
@@ -91,12 +91,12 @@ describe("Doctors & Availability API (Phase 08)", () => {
   it("allows receptionist to mark doctor unavailable and cancels BOOKED/WAITING appointments", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "receptionist.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Receptionist@mail.com",
+      password: "Receptionist@mail.com",
     });
 
     const patient = await prisma.user.findUniqueOrThrow({
-      where: { email: "patient.demo@medinexus.local" },
+      where: { email: "patient@mail.com" },
     });
     const doctorsRes = await agent.get("/api/v1/doctors?specialty=Cardiology");
     const doctorId = doctorsRes.body.data.doctors[0].id as string;

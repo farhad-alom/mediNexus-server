@@ -75,8 +75,8 @@ describe("Appointments & Conflict Prevention API (Phase 09)", () => {
   it("prevents a patient from booking two active appointments with the same doctor on the same day (409)", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const first = await agent.post("/api/v1/appointments").send({
@@ -99,8 +99,8 @@ describe("Appointments & Conflict Prevention API (Phase 09)", () => {
   it("rejects past dates (400)", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const res = await agent.post("/api/v1/appointments").send({
@@ -115,8 +115,8 @@ describe("Appointments & Conflict Prevention API (Phase 09)", () => {
   it("allows patient to cancel own BOOKED appointment and frees the slot for re-booking", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const listRes = await agent.get("/api/v1/appointments");
@@ -144,8 +144,8 @@ describe("Appointments & Conflict Prevention API (Phase 09)", () => {
   it("enforces role permissions: receptionist cannot cancel (403) and doctor cannot book (403)", async () => {
     const recepAgent = request.agent(app);
     await recepAgent.post("/api/v1/auth/login").send({
-      email: "receptionist.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Receptionist@mail.com",
+      password: "Receptionist@mail.com",
     });
 
     const cancelAttempt = await recepAgent
@@ -155,8 +155,8 @@ describe("Appointments & Conflict Prevention API (Phase 09)", () => {
 
     const docAgent = request.agent(app);
     await docAgent.post("/api/v1/auth/login").send({
-      email: "doctor.cardiology@medinexus.local",
-      password: "Demo@1234",
+      email: "Doctor@mail.com",
+      password: "Doctor@mail.com",
     });
 
     const bookAttempt = await docAgent.post("/api/v1/appointments").send({

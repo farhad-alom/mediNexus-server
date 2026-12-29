@@ -21,8 +21,8 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
   it("lists seeded diagnostic tests and blocks patient from creating an order (403)", async () => {
     const patAgent = request.agent(app);
     await patAgent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const testsRes = await patAgent.get("/api/v1/diagnostics/tests");
@@ -30,7 +30,7 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
     expect(testsRes.body.data.tests.length).toBeGreaterThanOrEqual(4);
 
     const patient = await prisma.user.findUniqueOrThrow({
-      where: { email: "patient.demo@medinexus.local" },
+      where: { email: "patient@mail.com" },
     });
 
     const forbiddenOrder = await patAgent.post("/api/v1/diagnostics/orders").send({
@@ -43,12 +43,12 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
   it("enforces PENDING_SAMPLE -> PROCESSING -> AWAITING_APPROVAL (Lab) -> READY (Doctor only)", async () => {
     const recepAgent = request.agent(app);
     await recepAgent.post("/api/v1/auth/login").send({
-      email: "receptionist.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Receptionist@mail.com",
+      password: "Receptionist@mail.com",
     });
 
     const patient = await prisma.user.findUniqueOrThrow({
-      where: { email: "patient.demo@medinexus.local" },
+      where: { email: "patient@mail.com" },
     });
     const test = await prisma.diagnosticTest.findFirstOrThrow({
       where: { code: "CBC-01" },
@@ -66,8 +66,8 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
     // Patient cannot see unapproved reports
     const patAgent = request.agent(app);
     await patAgent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
     const patOrdersBefore = await patAgent.get("/api/v1/diagnostics/orders");
     expect(
@@ -79,8 +79,8 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
     // Lab progresses PENDING_SAMPLE -> PROCESSING -> AWAITING_APPROVAL
     const labAgent = request.agent(app);
     await labAgent.post("/api/v1/auth/login").send({
-      email: "lab.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Lab@mail.com",
+      password: "Lab@mail.com",
     });
 
     const procRes = await labAgent
@@ -108,8 +108,8 @@ describe("Diagnostics Catalog, Orders & Approval Workflow (Phase 11)", () => {
     // Doctor approves AWAITING_APPROVAL -> READY
     const docAgent = request.agent(app);
     await docAgent.post("/api/v1/auth/login").send({
-      email: "doctor.cardiology@medinexus.local",
-      password: "Demo@1234",
+      email: "Doctor@mail.com",
+      password: "Doctor@mail.com",
     });
     const docApprove = await docAgent.post(
       `/api/v1/diagnostics/orders/${createdOrderId}/approve`

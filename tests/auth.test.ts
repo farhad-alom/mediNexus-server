@@ -113,6 +113,21 @@ describe("Auth & RBAC API", () => {
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
   });
+
+  it("logs in with any email letter case while keeping password case-sensitive", async () => {
+    const okRes = await request(app).post("/api/v1/auth/login").send({
+      email: "PATIENT@MAIL.COM",
+      password: "Patient@mail.com",
+    });
+    expect(okRes.status).toBe(200);
+    expect(okRes.body.data.user.role).toBe("PATIENT");
+
+    const wrongCasePw = await request(app).post("/api/v1/auth/login").send({
+      email: "Patient@mail.com",
+      password: "patient@mail.com",
+    });
+    expect(wrongCasePw.status).toBe(401);
+  });
 });
 
 describe("RBAC Middleware & Permission Matrix", () => {

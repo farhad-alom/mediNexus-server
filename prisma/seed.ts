@@ -4,50 +4,81 @@ import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
-async function main(): Promise<void> {
-  const defaultPassword = await bcrypt.hash("Demo@1234", 10);
+async function upsertDemoUser(params: {
+  oldEmail: string;
+  newEmail: string;
+  password: string;
+  name: string;
+  phone: string;
+  role: Role;
+}) {
+  const normalizedEmail = params.newEmail.toLowerCase();
+  const passwordHash = await bcrypt.hash(params.password, 10);
 
-  // 1. Seed Patient (fictional)
-  await prisma.user.upsert({
-    where: { email: "patient.demo@medinexus.local" },
-    update: {
-      name: "Amina Rahman",
-      phone: "+8801700000001",
-      role: Role.PATIENT,
+  const existing = await prisma.user.findFirst({
+    where: {
+      OR: [
+        { email: { equals: normalizedEmail, mode: "insensitive" } },
+        { email: { equals: params.oldEmail, mode: "insensitive" } },
+      ],
+    },
+    select: { id: true },
+  });
+
+  if (existing) {
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        email: normalizedEmail,
+        name: params.name,
+        phone: params.phone,
+        role: params.role,
+        passwordHash,
+        isActive: true,
+      },
+    });
+  }
+
+  return prisma.user.create({
+    data: {
+      email: normalizedEmail,
+      name: params.name,
+      phone: params.phone,
+      role: params.role,
+      passwordHash,
       isActive: true,
     },
-    create: {
-      name: "Amina Rahman",
-      email: "patient.demo@medinexus.local",
-      phone: "+8801700000001",
-      passwordHash: defaultPassword,
-      role: Role.PATIENT,
-    },
+  });
+}
+
+async function main(): Promise<void> {
+  // 1. Seed Patient (fictional)
+  await upsertDemoUser({
+    oldEmail: "patient.demo@medinexus.local",
+    newEmail: "Patient@mail.com",
+    password: "Patient@mail.com",
+    name: "Amina Rahman",
+    phone: "+8801700000001",
+    role: Role.PATIENT,
   });
 
   // 2. Seed Receptionist (fictional)
-  await prisma.user.upsert({
-    where: { email: "receptionist.demo@medinexus.local" },
-    update: {
-      name: "Tariq Hasan",
-      phone: "+8801700000002",
-      role: Role.RECEPTIONIST,
-      isActive: true,
-    },
-    create: {
-      name: "Tariq Hasan",
-      email: "receptionist.demo@medinexus.local",
-      phone: "+8801700000002",
-      passwordHash: defaultPassword,
-      role: Role.RECEPTIONIST,
-    },
+  await upsertDemoUser({
+    oldEmail: "receptionist.demo@medinexus.local",
+    newEmail: "Receptionist@mail.com",
+    password: "Receptionist@mail.com",
+    name: "Tariq Hasan",
+    phone: "+8801700000002",
+    role: Role.RECEPTIONIST,
   });
 
   // 3. Seed Doctors (fictional)
   const doctors = [
     {
       name: "Dr. Farhana Kabir",
-      email: "doctor.cardiology@medinexus.local",
+      oldEmail: "doctor.cardiology@medinexus.local",
+      newEmail: "Doctor@mail.com",
+      password: "Doctor@mail.com",
       phone: "+8801700000003",
       specialty: "Cardiology",
       slotMinutes: 15,
@@ -57,7 +88,9 @@ async function main(): Promise<void> {
     },
     {
       name: "Dr. Mahmudul Islam",
-      email: "doctor.medicine@medinexus.local",
+      oldEmail: "doctor.medicine@medinexus.local",
+      newEmail: "doctor.medicine@mail.com",
+      password: "Doctor.medicine@mail.com",
       phone: "+8801700000004",
       specialty: "General Medicine",
       slotMinutes: 15,
@@ -68,21 +101,13 @@ async function main(): Promise<void> {
   ];
 
   for (const doc of doctors) {
-    const user = await prisma.user.upsert({
-      where: { email: doc.email },
-      update: {
-        name: doc.name,
-        phone: doc.phone,
-        role: Role.DOCTOR,
-        isActive: true,
-      },
-      create: {
-        name: doc.name,
-        email: doc.email,
-        phone: doc.phone,
-        passwordHash: defaultPassword,
-        role: Role.DOCTOR,
-      },
+    const user = await upsertDemoUser({
+      oldEmail: doc.oldEmail,
+      newEmail: doc.newEmail,
+      password: doc.password,
+      name: doc.name,
+      phone: doc.phone,
+      role: Role.DOCTOR,
     });
 
     await prisma.doctorProfile.upsert({
@@ -109,21 +134,13 @@ async function main(): Promise<void> {
   }
 
   // 4. Seed Lab Staff (fictional)
-  await prisma.user.upsert({
-    where: { email: "lab.demo@medinexus.local" },
-    update: {
-      name: "Tanvir Ahmed",
-      phone: "+8801700000005",
-      role: Role.LAB_STAFF,
-      isActive: true,
-    },
-    create: {
-      name: "Tanvir Ahmed",
-      email: "lab.demo@medinexus.local",
-      phone: "+8801700000005",
-      passwordHash: defaultPassword,
-      role: Role.LAB_STAFF,
-    },
+  await upsertDemoUser({
+    oldEmail: "lab.demo@medinexus.local",
+    newEmail: "Lab@mail.com",
+    password: "Lab@mail.com",
+    name: "Tanvir Ahmed",
+    phone: "+8801700000005",
+    role: Role.LAB_STAFF,
   });
 
   // 5. Seed Diagnostic Test Catalog (fictional)

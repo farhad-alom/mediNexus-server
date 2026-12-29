@@ -99,8 +99,8 @@ server/
    npx prisma migrate reset
    ```
 
-### Fictional Demo Accounts (Password: `Demo@1234`)
-- **Patient**: `patient.demo@medinexus.local`
-- **Receptionist**: `receptionist.demo@medinexus.local`
-- **Doctor (Cardiology)**: `doctor.cardiology@medinexus.local`
-- **Doctor (General Medicine)**: `doctor.medicine@medinexus.local`
+### Fictional Demo Accounts (Password = Email with capital first letter)
+- **Patient**: `Patient@mail.com` / `Patient@mail.com`
+- **Receptionist**: `Receptionist@mail.com` / `Receptionist@mail.com`
+- **Doctor (Cardiology)**: `Doctor@mail.com` / `Doctor@mail.com`
+- **Lab Staff**: `Lab@mail.com` / `Lab@mail.com`

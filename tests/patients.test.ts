@@ -7,14 +7,14 @@ describe("Patients API (Phase 07 Minimum)", () => {
     const agent = request.agent(app);
 
     const loginRes = await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
     expect(loginRes.status).toBe(200);
 
     const getRes = await agent.get("/api/v1/patients/me");
     expect(getRes.status).toBe(200);
-    expect(getRes.body.data.patient.email).toBe("patient.demo@medinexus.local");
+    expect(getRes.body.data.patient.email).toBe("patient@mail.com");
 
     const patchRes = await agent.patch("/api/v1/patients/me").send({
       name: "Amina Rahman",
@@ -26,8 +26,8 @@ describe("Patients API (Phase 07 Minimum)", () => {
   it("denies patient access to receptionist patient search (403)", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "patient.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Patient@mail.com",
+      password: "Patient@mail.com",
     });
 
     const searchRes = await agent.get("/api/v1/patients?search=Amina");
@@ -37,8 +37,8 @@ describe("Patients API (Phase 07 Minimum)", () => {
   it("allows receptionist to search patients by name, email, or phone", async () => {
     const agent = request.agent(app);
     await agent.post("/api/v1/auth/login").send({
-      email: "receptionist.demo@medinexus.local",
-      password: "Demo@1234",
+      email: "Receptionist@mail.com",
+      password: "Receptionist@mail.com",
     });
 
     const searchRes = await agent.get("/api/v1/patients?search=Amina");
