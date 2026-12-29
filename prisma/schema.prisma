@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  PATIENT
+  RECEPTIONIST
+  DOCTOR
+  LAB_STAFF
+}
+
+enum AppointmentStatus {
+  BOOKED
+  WAITING
+  IN_PROGRESS
+  DONE
+  CANCELLED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         Role     @default(PATIENT)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  doctorProfile          DoctorProfile?
+  patientAppointments    Appointment[]          @relation("PatientAppointments")
+  createdAppointments    Appointment[]          @relation("CreatedAppointments")
+  cancelledAppointments  Appointment[]          @relation("CancelledAppointments")
+  markedUnavailabilities DoctorUnavailability[] @relation("MarkedUnavailabilities")
+  auditLogs              AuditLog[]             @relation("ActorAuditLogs")
+
+  @@map("users")
+}
+
+model DoctorProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialty     String
+  branchName    String   @default("Dhaka Main Branch")
+  slotMinutes   Int      @default(15)
+  workStartTime String   @default("09:00")
+  workEndTime   String   @default("17:00")
+  workingDays   Int[]    @default([0, 1, 2, 3, 4, 6])
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  appointments     Appointment[]
+  unavailabilities DoctorUnavailability[]
+
+  @@index([specialty])
+  @@map("doctor_profiles")
+}
+
+model DoctorUnavailability {
+  id         String        @id @default(cuid())
+  doctorId   String
+  doctor     DoctorProfile @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  date       String
+  reason     String
+  markedById String
+  markedBy   User          @relation("MarkedUnavailabilities", fields: [markedById], references: [id], onDelete: Restrict)
+  createdAt  DateTime      @default(now())
+
+  @@unique([doctorId, date])
+  @@index([date])
+  @@map("doctor_unavailabilities")
+}
+
+model Appointment {
+  id                 String            @id @default(cuid())
+  patientId          String
+  patient            User              @relation("PatientAppointments", fields: [patientId], references: [id], onDelete: Restrict)
+  doctorId           String
+  doctor             DoctorProfile     @relation(fields: [doctorId], references: [id], onDelete: Restrict)
+  createdById        String
+  createdBy          User              @relation("CreatedAppointments", fields: [createdById], references: [id], onDelete: Restrict)
+  appointmentDate    String
+  slotTime           String
+  serialNumber       Int
+  status             AppointmentStatus @default(BOOKED)
+  cancellationReason String?
+  cancelledById      String?
+  cancelledBy        User?             @relation("CancelledAppointments", fields: [cancelledById], references: [id], onDelete: SetNull)
+  cancelledAt        DateTime?
+  checkedInAt        DateTime?
+  calledAt           DateTime?
+  completedAt        DateTime?
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([doctorId, appointmentDate, status])
+  @@index([patientId, appointmentDate])
+  @@index([doctorId, appointmentDate, serialNumber])
+  @@map("appointments")
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actor      User?    @relation("ActorAuditLogs", fields: [actorId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String
+  oldStatus  String?
+  newStatus  String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId, createdAt])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

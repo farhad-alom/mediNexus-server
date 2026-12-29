@@ -78,3 +78,29 @@ server/
 - `npm run lint` — Run ESLint
 - `npm run format:check` — Check Prettier formatting
 - `npm test` — Run Vitest test suite
+- `npm run prisma:generate` — Generate Prisma Client
+- `npm run prisma:migrate` — Apply Prisma migrations (`prisma migrate deploy`)
+- `npm run prisma:seed` — Seed fictional demo accounts and doctors
+
+## Database Setup & Seeding
+
+1. Ensure PostgreSQL is running and set `DATABASE_URL` in `server/.env`.
+2. Generate Prisma Client and apply migrations:
+   ```bash
+   npm run prisma:generate
+   npm run prisma:migrate
+   ```
+3. Seed fictional demo data (idempotent — safe to run repeatedly):
+   ```bash
+   npm run prisma:seed
+   ```
+4. Reset local development database (destructive — drops & re-applies migrations + seed):
+   ```bash
+   npx prisma migrate reset
+   ```
+
+### Fictional Demo Accounts (Password: `Demo@1234`)
+- **Patient**: `patient.demo@medinexus.local`
+- **Receptionist**: `receptionist.demo@medinexus.local`
+- **Doctor (Cardiology)**: `doctor.cardiology@medinexus.local`
+- **Doctor (General Medicine)**: `doctor.medicine@medinexus.local`
