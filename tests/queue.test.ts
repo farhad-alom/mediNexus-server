@@ -13,7 +13,7 @@ let appt2Id = "";
 
 beforeAll(async () => {
   const doctor = await prisma.doctorProfile.findFirstOrThrow({
-    where: { specialty: "Cardiology" },
+    where: { specialty: "Cardiology", user: { email: "doctor@mail.com" } },
   });
   doctorId = doctor.id;
 

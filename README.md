@@ -99,8 +99,10 @@ server/
    npx prisma migrate reset
    ```
 
-### Fictional Demo Accounts (Password = Email with capital first letter)
-- **Patient**: `Patient@mail.com` / `Patient@mail.com`
-- **Receptionist**: `Receptionist@mail.com` / `Receptionist@mail.com`
-- **Doctor (Cardiology)**: `Doctor@mail.com` / `Doctor@mail.com`
-- **Lab Staff**: `Lab@mail.com` / `Lab@mail.com`
+### Fictional Demo Accounts (Password: `Demo@1234`)
+- **Patient**: `patient.demo@medinexus.local` / `Demo@1234`
+- **Receptionist**: `receptionist.demo@medinexus.local` / `Demo@1234`
+- **Doctor (Cardiology)**: `doctor.cardiology@medinexus.local` / `Demo@1234`
+- **Lab Staff**: `lab.demo@medinexus.local` / `Demo@1234`
+
+Legacy @mail.com demo accounts (Patient@mail.com, Receptionist@mail.com, Doctor@mail.com, Doctor.medicine@mail.com, Lab@mail.com) are preserved by the seed script and continue to work with their original email-matching passwords.

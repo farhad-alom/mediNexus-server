@@ -114,6 +114,30 @@ describe("Auth & RBAC API", () => {
     expect(res.body.success).toBe(false);
   });
 
+  it("logs in all four seeded examiner accounts with Demo@1234", async () => {
+    const accounts = [
+      { email: "patient.demo@medinexus.local", role: "PATIENT" },
+      { email: "receptionist.demo@medinexus.local", role: "RECEPTIONIST" },
+      { email: "doctor.cardiology@medinexus.local", role: "DOCTOR" },
+      { email: "lab.demo@medinexus.local", role: "LAB_STAFF" },
+    ];
+
+    for (const account of accounts) {
+      const res = await request(app).post("/api/v1/auth/login").send({
+        email: account.email,
+        password: "Demo@1234",
+      });
+      expect(res.status).toBe(200);
+      expect(res.body.data.user.role).toBe(account.role);
+      if (account.role === "DOCTOR") {
+        expect(res.body.data.user.doctorProfile).toMatchObject({
+          specialty: "Cardiology",
+          branchName: "Dhaka Main Branch",
+        });
+      }
+    }
+  });
+
   it("logs in with any email letter case while keeping password case-sensitive", async () => {
     const okRes = await request(app).post("/api/v1/auth/login").send({
       email: "PATIENT@MAIL.COM",

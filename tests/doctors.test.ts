@@ -38,8 +38,10 @@ describe("Doctors & Availability API (Phase 08)", () => {
 
     const cardioRes = await agent.get("/api/v1/doctors?specialty=Cardiology");
     expect(cardioRes.status).toBe(200);
-    expect(cardioRes.body.data.doctors.length).toBe(1);
-    expect(cardioRes.body.data.doctors[0].specialty).toBe("Cardiology");
+    expect(cardioRes.body.data.doctors.length).toBeGreaterThanOrEqual(1);
+    for (const doctor of cardioRes.body.data.doctors) {
+      expect(doctor.specialty).toBe("Cardiology");
+    }
   });
 
   it("calculates open slots for a future date and marks past dates as PAST", async () => {
