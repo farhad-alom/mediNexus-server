@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { appointmentsRouter } from "@/modules/appointments/appointments.route.js";
+import { auditRouter } from "@/modules/audit/audit.route.js";
 import { authRouter } from "@/modules/auth/auth.route.js";
 import { diagnosticsRouter } from "@/modules/diagnostics/diagnostics.route.js";
 import { doctorsRouter } from "@/modules/doctors/doctors.route.js";
@@ -16,5 +17,6 @@ apiRouter.use("/doctors", doctorsRouter);
 apiRouter.use("/appointments", appointmentsRouter);
 apiRouter.use("/queue", queueRouter);
 apiRouter.use("/diagnostics", diagnosticsRouter);
+apiRouter.use("/audit-logs", auditRouter);
 
 export { apiRouter };
