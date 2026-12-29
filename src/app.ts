@@ -17,7 +17,11 @@ export function createApp() {
   app.set("trust proxy", 1);
 
   app.use(requestIdMiddleware);
-  app.use(helmet());
+  const helmetMiddleware =
+    typeof helmet === "function"
+      ? helmet
+      : (helmet as unknown as { default: typeof helmet }).default;
+  app.use(helmetMiddleware());
   app.use(cors(corsOptions));
 
   if (env.NODE_ENV !== "test") {
