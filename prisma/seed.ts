@@ -108,6 +108,75 @@ async function main(): Promise<void> {
     });
   }
 
+  // 4. Seed Lab Staff (fictional)
+  await prisma.user.upsert({
+    where: { email: "lab.demo@medinexus.local" },
+    update: {
+      name: "Tanvir Ahmed",
+      phone: "+8801700000005",
+      role: Role.LAB_STAFF,
+      isActive: true,
+    },
+    create: {
+      name: "Tanvir Ahmed",
+      email: "lab.demo@medinexus.local",
+      phone: "+8801700000005",
+      passwordHash: defaultPassword,
+      role: Role.LAB_STAFF,
+    },
+  });
+
+  // 5. Seed Diagnostic Test Catalog (fictional)
+  const tests = [
+    {
+      code: "CBC-01",
+      name: "Complete Blood Count (CBC)",
+      category: "Hematology",
+      description: "No special prep · 3 mL Venous Blood in EDTA (Lavender) tube.",
+      sampleType: "EDTA Whole Blood",
+      price: 450,
+    },
+    {
+      code: "LIPID-02",
+      name: "Fasting Lipid Profile",
+      category: "Biochemistry",
+      description: "8–12 hr fasting required prior to sample draw.",
+      sampleType: "SST Serum",
+      price: 1100,
+    },
+    {
+      code: "HBA1C-03",
+      name: "HbA1c (Glycated Hemoglobin)",
+      category: "Biochemistry",
+      description: "No fasting required.",
+      sampleType: "EDTA Whole Blood",
+      price: 900,
+    },
+    {
+      code: "ECG-12L",
+      name: "12-Lead Digital ECG",
+      category: "Cardiology",
+      description: "Avoid caffeine 2 hrs prior.",
+      sampleType: "Cardiac Tracing",
+      price: 600,
+    },
+  ];
+
+  for (const t of tests) {
+    await prisma.diagnosticTest.upsert({
+      where: { code: t.code },
+      update: {
+        name: t.name,
+        category: t.category,
+        description: t.description,
+        sampleType: t.sampleType,
+        price: t.price,
+        isActive: true,
+      },
+      create: t,
+    });
+  }
+
   console.info("Seed completed successfully (fictional demo accounts upserted).");
 }
 

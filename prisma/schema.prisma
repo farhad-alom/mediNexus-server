@@ -23,6 +23,13 @@ enum AppointmentStatus {
   CANCELLED
 }
 
+enum ReportStatus {
+  PENDING_SAMPLE
+  PROCESSING
+  AWAITING_APPROVAL
+  READY
+}
+
 model User {
   id           String   @id @default(cuid())
   name         String
@@ -40,6 +47,10 @@ model User {
   cancelledAppointments  Appointment[]          @relation("CancelledAppointments")
   markedUnavailabilities DoctorUnavailability[] @relation("MarkedUnavailabilities")
   auditLogs              AuditLog[]             @relation("ActorAuditLogs")
+  patientReports         DiagnosticReport[]     @relation("PatientReports")
+  createdReports         DiagnosticReport[]     @relation("CreatedReports")
+  collectedReports       DiagnosticReport[]     @relation("CollectedReports")
+  approvedReports        DiagnosticReport[]     @relation("ApprovedReports")
 
   @@map("users")
 }
@@ -60,6 +71,7 @@ model DoctorProfile {
 
   appointments     Appointment[]
   unavailabilities DoctorUnavailability[]
+  orderedReports   DiagnosticReport[]     @relation("DoctorOrderedReports")
 
   @@index([specialty])
   @@map("doctor_profiles")
@@ -124,4 +136,50 @@ model AuditLog {
   @@index([actorId, createdAt])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model DiagnosticTest {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  category    String
+  description String?
+  sampleType  String   @default("Blood / Serum")
+  price       Int
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reports DiagnosticReport[]
+
+  @@index([category, isActive])
+  @@map("diagnostic_tests")
+}
+
+model DiagnosticReport {
+  id                String         @id @default(cuid())
+  orderCode         String         @unique
+  patientId         String
+  patient           User           @relation("PatientReports", fields: [patientId], references: [id], onDelete: Restrict)
+  doctorId          String?
+  doctor            DoctorProfile? @relation("DoctorOrderedReports", fields: [doctorId], references: [id], onDelete: SetNull)
+  testId            String
+  test              DiagnosticTest @relation(fields: [testId], references: [id], onDelete: Restrict)
+  status            ReportStatus   @default(PENDING_SAMPLE)
+  sampleCollectedAt DateTime?
+  collectedById     String?
+  collectedBy       User?          @relation("CollectedReports", fields: [collectedById], references: [id], onDelete: SetNull)
+  resultText        String?
+  notes             String?
+  approvedById      String?
+  approvedBy        User?          @relation("ApprovedReports", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt        DateTime?
+  createdById       String
+  createdBy         User           @relation("CreatedReports", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  @@index([patientId, status])
+  @@index([status, createdAt])
+  @@map("diagnostic_reports")
 }
